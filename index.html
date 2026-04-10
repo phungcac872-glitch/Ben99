@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biomnitrix Lab - Ultimate DNA Fusion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #020617; color: #4ade80; font-family: 'Orbitron', sans-serif; overflow-x: hidden; }
+        .omnitrix-border { border: 2px solid #22c55e; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4); }
+        .stat-card { background: rgba(0, 0, 0, 0.6); border-left: 4px solid #22c55e; }
+        .danger-gradient { height: 12px; border-radius: 6px; background: linear-gradient(to right, #22c55e, #eab308, #ef4444); }
+        .alien-img { transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .alien-img:hover { transform: scale(1.02) rotate(1deg); }
+        select { cursor: pointer; transition: all 0.2s; }
+        select:hover { border-color: #4ade80; box-shadow: 0 0 10px rgba(74, 222, 128, 0.3); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h1 class="text-4xl md:text-6xl font-black text-green-400 tracking-widest drop-shadow-[0_0_15px_rgba(74,222,128,0.8)]">BIOMNITRIX DNA</h1>
+            <p class="text-green-700 font-bold mt-2">THIẾT BỊ LAI TẠO GEN NGOÀI TRÁI ĐẤT - VERSION 2026</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <div class="lg:col-span-4 space-y-6">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-green-900/50">
+                    <h2 class="text-xl mb-6 text-white border-b border-green-500 pb-2">CẤU HÌNH DNA</h2>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <label class="block text-xs text-green-500 mb-2 font-bold uppercase tracking-tighter">Gen Chính (Ngoại hình & Core)</label>
+                            <select id="gen1" class="w-full bg-black text-white p-4 rounded-lg border border-green-800 focus:border-green-400 outline-none"></select>
+                        </div>
+
+                        <div class="flex justify-center relative">
+                            <div class="h-px w-full bg-green-900 absolute top-1/2"></div>
+                            <span class="bg-slate-900 px-4 relative z-10 text-2xl font-bold">X</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-green-500 mb-2 font-bold uppercase tracking-tighter">Gen Phụ (Kỹ năng & Power)</label>
+                            <select id="gen2" class="w-full bg-black text-white p-4 rounded-lg border border-green-800 focus:border-green-400 outline-none"></select>
+                        </div>
+                    </div>
+
+                    <button onclick="processFusion()" class="w-full mt-10 bg-green-500 hover:bg-green-400 text-black font-black py-5 rounded-xl text-xl shadow-[0_0_20px_rgba(34,197,94,0.6)] active:scale-95 transition-all uppercase">
+                        Kích hoạt Biomnitrix
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col items-center">
+                <div class="relative w-full aspect-square omnitrix-border rounded-3xl overflow-hidden bg-black">
+                    <div id="loader" class="absolute inset-0 z-20 bg-black/80 flex flex-col items-center justify-center hidden">
+                        <div class="w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+                        <p class="mt-4 text-xs animate-pulse">ĐANG PHÂN TÍCH CHUỖI GEN...</p>
+                    </div>
+                    <img id="resultImg" src="https://via.placeholder.com/600/000000/15803d?text=DNA+READY" class="alien-img w-full h-full object-cover">
+                    <div id="nameBadge" class="absolute top-4 right-4 bg-green-500 text-black px-4 py-1 rounded-full font-bold text-sm hidden"></div>
+                </div>
+                <div id="fusionName" class="mt-6 text-3xl font-bold text-white text-center tracking-widest uppercase"></div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-4">
+                <div class="p-6 rounded-2xl bg-slate-900/80 border border-green-900/50 h-full">
+                    <h2 class="text-xl mb-4 text-white border-b border-green-500 pb-2">PHÂN TÍCH CHỈ SỐ</h2>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-xs mb-2">
+                                <span>MỨC ĐỘ NGUY HIỂM</span>
+                                <span id="dangerTxt" class="font-bold text-white">-</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-3 rounded-full overflow-hidden">
+                                <div id="dangerBar" class="h-full bg-green-500 transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="stat-card p-4">
+                                <p class="text-[10px] text-green-600 font-bold uppercase">Sức mạnh (STR)</p>
+                                <p id="valStr" class="text-2xl text-white">--</p>
+                            </div>
+                            <div class="stat-card p-4">
+                                <p class="text-[10px] text-green-600 font-bold uppercase">Tốc độ (SPD)</p>
+                                <p id="valSpd" class="text-2xl text-white">--</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/40 p-4 rounded-lg border border-green-900">
+                            <h4 class="text-xs text-green-400 font-bold mb-2">KHẢ NĂNG KẾT HỢP:</h4>
+                            <ul id="abilityList" class="text-xs space-y-2 text-gray-300">
+                                <li>Chọn Alien để bắt đầu phân tích DNA...</li>
+                            </ul>
+                        </div>
+
+                        <div class="text-sm p-4 rounded-lg bg-red-950/20 border border-red-900/50">
+                            <p class="text-red-500 font-bold text-xs uppercase mb-1">Cảnh báo điểm yếu:</p>
+                            <p id="weaknessTxt" class="text-gray-400 text-xs italic">N/A</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu TẤT CẢ Alien chính
+        const aliens = {
+            "Heatblast": { str: 80, spd: 65, danger: 7, p: "Điều khiển lửa, Bay bằng thạch nham", w: "Nước, Băng, Chập mạch khi ướt", s: "Hỏa lực mạnh" },
+            "Four Arms": { str: 100, spd: 45, danger: 6, p: "Sức mạnh vật lý cực đại, Nhảy xa", w: "Kích thước lớn khó luồn lách", s: "Cận chiến" },
+            "XLR8": { str: 45, spd: 110, danger: 5, p: "Tốc độ siêu thanh, Chạy trên mặt nước", w: "Độ bền vật lý kém", s: "Tốc độ" },
+            "Diamondhead": { str: 90, spd: 55, danger: 8, p: "Phản xạ laser, Kiến tạo kim cương", w: "Sóng âm cao tần gây nứt vỡ", s: "Phòng thủ" },
+            "Upgrade": { str: 55, spd: 70, danger: 8, p: "Nâng cấp công nghệ, Cơ thể nano", w: "Điện từ trường, Virus máy tính", s: "Công nghệ" },
+            "Grey Matter": { str: 15, spd: 40, danger: 3, p: "Trí tuệ cấp 20, Sửa chữa máy móc", w: "Quá nhỏ bé, Dễ bị dẫm đạp", s: "IQ" },
+            "Wildmutt": { str: 75, spd: 85, danger: 6, p: "Khứu giác nhiệt, Cận chiến thú tính", w: "Tiếng ồn làm nhiễu cảm biến", s: "Truy vết" },
+            "Way Big": { str: 150, spd: 30, danger: 10, p: "Tia cực quang vũ trụ, Siêu khổng lồ", w: "Dễ bị phát hiện, Thiếu linh hoạt", s: "Hủy diệt" },
+            "Swampfire": { str: 85, spd: 60, danger: 8, p: "Tái tạo tế bào, Điều khiển thực vật", w: "Mùi hôi đặc trưng", s: "Hồi phục" },
+            "Big Chill": { str: 65, spd: 80, danger: 7, p: "Xuyên thấu vật chất, Đóng băng", w: "Nhiệt độ cao làm mất khả năng", s: "Tàng hình" },
+            "Humungousaur": { str: 120, spd: 35, danger: 8, p: "Tăng trưởng kích thước, Giáp dày", w: "Chậm chạp ở kích thước lớn", s: "Sức mạnh" },
+            "Feedback": { str: 75, spd: 85, danger: 9, p: "Hấp thụ & Phóng năng lượng", w: "Cần nguồn năng lượng nạp liên tục", s: "Năng lượng" },
+            "Gravattack": { str: 110, spd: 25, danger: 9, p: "Thao túng trọng lực, Lực hút lõi", w: "Trọng lượng cơ thể quá nặng", s: "Khống chế" },
+            "Atomix": { str: 140, spd: 55, danger: 10, p: "Năng lượng hạt nhân, Phản ứng nhiệt hạch", w: "Tiêu tốn năng lượng sinh học lớn", s: "Công phá" },
+            "Alien X": { str: 200, spd: 200, danger: 10, p: "Bẻ cong thực tại, Xóa sổ vũ trụ", w: "Sự xung đột của các nhân cách nội tại", s: "Vô hạn" },
+            "Rath": { str: 95, spd: 75, danger: 7, p: "Võ thuật đấu vật, Móng vuốt sắc", w: "Mất trí khôn khi nổi nóng", s: "Hung bạo" },
+            "Goop": { str: 40, spd: 70, danger: 6, p: "Cơ thể Acid, Biến đổi hình dạng", w: "Phụ thuộc vào máy chống trọng lực", s: "Linh hoạt" },
+            "Echo Echo": { str: 35, spd: 55, danger: 9, p: "Phân thân vô hạn, Sóng siêu âm", w: "Độ bền thấp khi ở dạng đơn lẻ", s: "Số lượng" }
+        };
+
+        // Khởi tạo danh sách chọn
+        const s1 = document.getElementById('gen1');
+        const s2 = document.getElementById('gen2');
+
+        const sortedNames = Object.keys(aliens).sort();
+        sortedNames.forEach(name => {
+            s1.innerHTML += `<option value="${name}">${name}</option>`;
+            s2.innerHTML += `<option value="${name}">${name}</option>`;
+        });
+
+        function processFusion() {
+            const g1 = s1.value;
+            const g2 = s2.value;
+            const d1 = aliens[g1];
+            const d2 = aliens[g2];
+
+            // UI Reset
+            document.getElementById('loader').classList.remove('hidden');
+            
+            // Logic tính toán (Gen chính 70%, Gen phụ 30%)
+            const fStr = Math.floor(d1.str * 0.7 + d2.str * 0.3);
+            const fSpd = Math.floor(d1.spd * 0.7 + d2.spd * 0.3);
+            const fDanger = Math.ceil((d1.danger + d2.danger) / 2);
+            const fName = g1.substring(0, Math.ceil(g1.length/2)) + g2.substring(Math.floor(g2.length/2));
+
+            // Update Stats
+            setTimeout(() => {
+                document.getElementById('valStr').innerText = fStr;
+                document.getElementById('valSpd').innerText = fSpd;
+                document.getElementById('fusionName').innerText = fName;
+                document.getElementById('weaknessTxt').innerText = d1.w;
+                
+                const dBar = document.getElementById('dangerBar');
+                const dTxt = document.getElementById('dangerTxt');
+                dBar.style.width = (fDanger * 10) + "%";
+                
+                if(fDanger >= 9) { dTxt.innerText = "CẤP ĐỘ THẦN THÁNH"; dTxt.className = "text-red-500 font-bold"; dBar.style.backgroundColor = "#ef4444"; }
+                else if(fDanger >= 7) { dTxt.innerText = "NGUY HIỂM CAO"; dTxt.className = "text-yellow-500 font-bold"; dBar.style.backgroundColor = "#eab308"; }
+                else { dTxt.innerText = "TRUNG BÌNH"; dTxt.className = "text-green-500 font-bold"; dBar.style.backgroundColor = "#22c55e"; }
+
+                document.getElementById('abilityList').innerHTML = `
+                    <li class="flex items-center"><span class="text-green-500 mr-2">▶</span> ${d1.p}</li>
+                    <li class="flex items-center"><span class="text-green-500 mr-2">▶</span> Cường hóa bởi: ${d2.s}</li>
+                `;
+
+                // AI Image Generation
+                const prompt = `A professional cinematic hybrid fusion of Ben 10 aliens ${g1} and ${g2}, Biomnitrix style, glowing green omnitrix symbol on chest, black and green superhero armor, highly detailed 3D digital art, 8k resolution, heroic pose.`;
+                const imgUrl = `https://pollinations.ai/p/${encodeURIComponent(prompt)}?width=600&height=600&seed=${Math.floor(Math.random()*99999)}`;
+                
+                const imgTag = document.getElementById('resultImg');
+                imgTag.src = imgUrl;
+                imgTag.onload = () => {
+                    document.getElementById('loader').classList.add('hidden');
+                    document.getElementById('nameBadge').innerText = "VERIFIED DNA";
+                    document.getElementById('nameBadge').classList.remove('hidden');
+                };
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
